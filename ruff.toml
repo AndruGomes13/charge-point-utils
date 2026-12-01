@@ -1,0 +1,67 @@
+line-length = 100
+src = [
+  "src",
+]
+target-version = "py312"
+
+[lint]
+preview = true
+explicit-preview-rules = true
+select = [
+  # Type annotations: Annotate all function/method parameters and return types.
+  "ANN", # flake8-annotations
+  # In async functions, do not use blocking calls (e.g. `asyncio.sleep` instead of `time.sleep`).
+  "ASYNC", # flake8-async
+  "B", # flake8-bugbear
+  "D", # pydocstyle
+  "E", # pycodestyle errors
+  "F", # pyflakes
+  # Use proper logging format (e.g. `logger.info("{}", x)`), not string concatenation or f-strings.
+  "G", # flake8-logging-format
+  "I", # isort
+  "ICN", # flake8-import-conventions
+  "INP", # flake8-no-pep420
+  "N", # pep8-naming
+  "PGH", # pygrep-hooks
+  "PIE", # flake8-pie
+  "PLC0414", # Import alias does not rename original package
+  "PLC0415", # Import should be at the top-level of a file
+  "PLC2701", # Private name import `{name}` from external module `{module}`
+  "PLR0402", # Use `from {module} import {name}` in lieu of alias
+  "RUF100", # unused-noqa
+  "SLF", # flake8-self
+  "T100", # debugger
+  # Do not use `print`, use loguru for output.
+  "T20", # flake8-print
+  "TID", # flake8-tidy-imports
+  "UP", # pyupgrade
+  "W", # pycodestyle warnings
+]
+ignore = [
+  # Docstrings are optional, but must follow the Google convention when present.
+  "D100", # Missing docstring in public module
+  "D101", # Missing docstring in public class
+  "D102", # Missing docstring in public method
+  "D103", # Missing docstring in public function
+  "D104", # Missing docstring in public package
+  "D105", # Missing docstring in magic method
+  "D106", # Missing docstring in public nested class
+  "D107", # Missing docstring in `__init__`
+  "D417", # Missing argument description in the docstring
+  "E501", # Line too long ({width} > {limit}), the formatter handles it.
+]
+
+# Turn team conventions into lint errors, with a message telling what to do instead.
+[lint.flake8-tidy-imports.banned-api]
+"typing.Any".msg = "`Any` disables type checking. Use an actual type instead, possibly `object` to allow any type."
+
+[lint.isort]
+split-on-trailing-comma = false
+
+[lint.per-file-ignores]
+"scripts/*" = [
+  "INP001", # implicit-namespace-package - Scripts are not meant to be imported.
+]
+
+[lint.pydocstyle]
+convention = "google"

@@ -1,0 +1,20 @@
+[analysis]
+# Dependencies that are only installed on some platforms, each with the requirement that declares it.
+# Suppressing them here rather than per line keeps the result identical on every platform, e.g.:
+# allowed-unresolved-imports = [
+# "pyrealsense2.**", # "pyrealsense2>=2.55 ; sys_platform == 'linux'"
+# ]
+respect-type-ignore-comments = false # Use `ty: ignore[<rule>]` instead.
+strict-generic-narrowing = true
+
+[environment]
+extra-paths = [
+  "typings", # Hand-written stubs; ty has no default stub path.
+]
+
+[rules]
+all = "error"
+missing-override-decorator = "ignore"
+unsound-assignment = "warn"
+unsound-return = "warn"
+unsound-yield = "warn"

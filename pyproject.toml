@@ -1,0 +1,55 @@
+[project]
+name = "charge-point-utils"
+version = "0.1.0"
+description = "Find ChargePoint stations where every port is free, so you don't share power"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "aiohttp>=3.9",
+  "cyclopts>=5.2.0",
+  "loguru>=0.7.3",
+  "pydantic-settings>=2.10",
+  "pydantic>=2.12",
+  "python-chargepoint>=2.3.2,<3", # Unofficial client for the API the ChargePoint app uses.
+]
+
+[project.scripts]
+cpfree = "charge_point_utils.cli:main"
+
+[dependency-groups]
+dev = [
+  "deptry>=0.25.1",
+  "pre-commit>=4.6.0",
+  "pytest>=8.4",
+  "ruff>=0.16.4",
+  "ty>=0.0.74",
+]
+
+[build-system]
+requires = [
+  "uv_build>=0.12.15,<0.14.0",
+]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = [
+  "tests",
+]
+
+[tool.tomlsort]
+no_sort_tables = true
+sort_inline_arrays = true
+trailing_comma_inline_array = true
+
+[tool.uv]
+# Ignore releases younger than 24 hours: a compromised release is usually yanked within that window.
+exclude-newer = "PT24H"
+# Fail resolution if the lockfile cannot be installed on every platform the team uses.
+required-environments = [
+  # macOS only reports arm64, even though arm64 and aarch64 are the same architecture.
+  "sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "sys_platform == 'linux' and platform_machine == 'aarch64'",
+  "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+required-version = ">=0.12.15"

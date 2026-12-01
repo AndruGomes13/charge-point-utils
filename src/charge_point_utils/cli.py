@@ -1,0 +1,222 @@
+"""cpfree: find ChargePoint stations where every port is free."""
+
+import sys
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+from enum import IntEnum
+from importlib.metadata import version
+from pathlib import Path
+from typing import Annotated
+
+import cyclopts
+from cyclopts import Parameter, validators
+from loguru import logger
+from pydantic import BaseModel, ConfigDict
+
+from charge_point_utils.chargepoint_provider import open_chargepoint_provider
+from charge_point_utils.checker import check_location, resolve_stations, watch_location
+from charge_point_utils.config import (
+    MIN_POLL_INTERVAL_MINUTES,
+    AppConfig,
+    load_config,
+    load_credentials,
+)
+from charge_point_utils.errors import AuthError, ConfigError, CpFreeError
+from charge_point_utils.mock_provider import MockProvider
+from charge_point_utils.notify import DefaultNotifier
+from charge_point_utils.output import emit, format_discovery, format_location_report, setup_logging
+from charge_point_utils.provider import StationProvider
+from charge_point_utils.session_cache import default_cache_path
+
+
+class ExitCode(IntEnum):
+    FREE = 0
+    """`status`: at least one station is fully free. Other commands: success."""
+    NONE_FREE = 1
+    """`status`: no station is fully free."""
+    CONFIG_ERROR = 2
+    """Bad config file, unknown location or invalid arguments."""
+    AUTH_ERROR = 3
+    """Missing or rejected ChargePoint credentials."""
+    API_ERROR = 4
+    """ChargePoint could not be reached or answered unexpectedly."""
+    INTERRUPTED = 130
+
+
+@Parameter(name="*")
+class CommonOptions(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    config: Path | None = None
+    """Config file. Default: $CPFREE_CONFIG, ./config.toml, then ~/.config/cpfree/config.toml."""
+    mock: bool = False
+    """Use built-in fixture data instead of the ChargePoint API (no login needed)."""
+    verbose: Annotated[bool, Parameter(alias="-v")] = False
+    """Show debug logs."""
+
+
+_DEFAULT_OPTIONS = CommonOptions()
+
+app = cyclopts.App(
+    name="cpfree",
+    help="Find ChargePoint stations where every port is free, so you don't share power.",
+    version=version("charge-point-utils"),
+)
+
+
+@asynccontextmanager
+async def open_provider(*, mock: bool) -> AsyncGenerator[StationProvider]:
+    if mock:
+        logger.info("Using mock data (--mock)")
+        yield MockProvider.builtin()
+        return
+    credentials = load_credentials()
+    async with open_chargepoint_provider(credentials, default_cache_path()) as provider:
+        yield provider
+
+
+def _load_config(options: CommonOptions) -> AppConfig:
+    setup_logging(verbose=options.verbose)
+    config, path = load_config(options.config)
+    logger.debug("Using config {}", path)
+    return config
+
+
+def _exit_code_for(error: CpFreeError) -> ExitCode:
+    logger.error("{}", error)
+    match error:
+        case ConfigError():
+            return ExitCode.CONFIG_ERROR
+        case AuthError():
+            return ExitCode.AUTH_ERROR
+        case _:
+            return ExitCode.API_ERROR
+
+
+@app.command
+async def discover(
+    location: str | None = None,
+    /,
+    *,
+    radius: Annotated[int | None, Parameter(validator=validators.Number(gt=0, lte=5000))] = None,
+    options: CommonOptions = _DEFAULT_OPTIONS,
+) -> int:
+    """List stations near a location, with a config snippet to paste.
+
+    Args:
+        location: Location key from the config. Default: default_location.
+        radius: Search radius in meters. Default: the location's discovery_radius_m.
+    """
+    try:
+        config = _load_config(options)
+        key, place = config.resolve_location(location)
+        radius_m = radius or config.settings_for(key).discovery_radius_m
+        async with open_provider(mock=options.mock) as provider:
+            found = await provider.find_stations_near(place.lat, place.lon, radius_m)
+    except CpFreeError as error:
+        return _exit_code_for(error)
+    emit(f"{place.name} [{key}] around {place.lat}, {place.lon}")
+    emit(format_discovery(key, found, radius_m))
+    return ExitCode.FREE
+
+
+@app.command
+async def status(
+    location: str | None = None,
+    /,
+    *,
+    all_locations: Annotated[bool, Parameter(name="--all", negative=())] = False,
+    options: CommonOptions = _DEFAULT_OPTIONS,
+) -> int:
+    """Show which stations are fully free.
+
+    Exit code 0 if at least one station is fully free, 1 if none is.
+
+    Args:
+        location: Location key from the config. Default: default_location.
+        all_locations: Check every configured location.
+    """
+    try:
+        config = _load_config(options)
+        if all_locations and location is not None:
+            raise ConfigError("Pass either a location or --all, not both.")
+        if all_locations:
+            keys = list(config.locations)
+        else:
+            keys = [config.resolve_location(location)[0]]
+        any_free = False
+        async with open_provider(mock=options.mock) as provider:
+            for index, key in enumerate(keys):
+                place = config.locations[key]
+                radius_m = config.settings_for(key).discovery_radius_m
+                stations, discovered = await resolve_stations(place, provider, radius_m)
+                report = await check_location(key, place, stations, provider, discovered=discovered)
+                emit(("\n" if index else "") + format_location_report(report))
+                any_free = any_free or bool(report.fully_free)
+    except CpFreeError as error:
+        return _exit_code_for(error)
+    return ExitCode.FREE if any_free else ExitCode.NONE_FREE
+
+
+@app.command
+async def watch(
+    location: str | None = None,
+    /,
+    *,
+    interval: int | None = None,
+    options: CommonOptions = _DEFAULT_OPTIONS,
+) -> int:
+    """Poll a location and notify when a station becomes fully free. Stop with Ctrl-C.
+
+    Args:
+        location: Location key from the config. Default: default_location.
+        interval: Minutes between checks (at least 2). Default: poll_interval_minutes.
+    """
+    try:
+        config = _load_config(options)
+        key, place = config.resolve_location(location)
+        settings = config.settings_for(key)
+        minutes = interval if interval is not None else settings.poll_interval_minutes
+        if minutes < MIN_POLL_INTERVAL_MINUTES:
+            msg = f"--interval must be at least {MIN_POLL_INTERVAL_MINUTES} minutes, to avoid hammering the API."
+            raise ConfigError(msg)
+        notifications = config.notifications
+        if notifications.ntfy_topic is None and notifications.desktop == "never":
+            logger.warning('No ntfy_topic and desktop = "never": changes are only logged here.')
+        notifier = DefaultNotifier(notifications)
+        async with open_provider(mock=options.mock) as provider:
+            stations, discovered = await resolve_stations(
+                place, provider, settings.discovery_radius_m
+            )
+            if not stations:
+                raise ConfigError(f"No stations to watch at {place.name}.")
+            logger.info(
+                "Watching {} station(s) at {} every {} min. Ctrl-C to stop.",
+                len(stations),
+                place.name,
+                minutes,
+            )
+            await watch_location(
+                key,
+                place,
+                stations,
+                provider,
+                notifier,
+                interval_s=minutes * 60,
+                on_report=lambda report: emit(format_location_report(report) + "\n"),
+                discovered=discovered,
+            )
+    except CpFreeError as error:
+        return _exit_code_for(error)
+    return ExitCode.FREE
+
+
+def main() -> None:
+    try:
+        app(exit_on_error=False)
+    except cyclopts.CycloptsError:
+        # cyclopts already printed the usage error.
+        sys.exit(ExitCode.CONFIG_ERROR)
+    except KeyboardInterrupt:
+        logger.info("Stopped.")
+        sys.exit(ExitCode.INTERRUPTED)

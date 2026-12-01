@@ -1,0 +1,52 @@
+# cpfree configuration. Credentials never go here: set CP_USERNAME and CP_PASSWORD
+# (or CP_COULOMB_TOKEN) in the environment. See README.md.
+
+# Location used when no location is given on the command line.
+default_location = "roble"
+
+# Global defaults; each location can override them in [locations.<key>.settings].
+[settings]
+poll_interval_minutes = 5  # `watch` interval; minimum 2.
+discovery_radius_m = 150  # `discover` search radius around the location's lat/lon.
+
+[notifications]
+# Phone push through https://ntfy.sh: install the ntfy app and subscribe to this topic.
+# Anyone who knows the topic can read it, so pick something unguessable.
+# ntfy_topic = "cpfree-change-me-to-something-random"
+# ntfy_server = "https://ntfy.sh"
+ntfy_priority = "high"  # min, low, default, high, urgent
+# macOS notification: "fallback" (when ntfy is unset or fails), "always" or "never".
+desktop = "fallback"
+
+# ---------------------------------------------------------------------------------------
+# Locations. The table name is the short key used on the command line: `cpfree status roble`.
+
+[locations.roble]
+name = "Roble Field Garage (Stanford)"
+# Center of the garage (OpenStreetMap: Jane Stanford Way & Santa Teresa St).
+lat = 37.42634
+lon = -122.17596
+
+# The charging stations are spread over two underground levels, so search a bit wider here.
+[locations.roble.settings]
+discovery_radius_m = 250
+# poll_interval_minutes = 3
+
+# Stations to check. Until you list some, `status` and `watch` check every station that
+# `discover` finds within discovery_radius_m. Run `cpfree discover roble` and paste its output
+# here, then rename and remove entries as you like:
+#
+# [[locations.roble.stations]]
+# device_id = 1234567
+# name = "Level 2, near elevator"
+
+# Add more locations the same way:
+#
+# [locations.office]
+# name = "Office garage"
+# lat = 37.3881
+# lon = -122.0825
+#
+# [[locations.office.stations]]
+# device_id = 7654321
+# name = "P1, row A"

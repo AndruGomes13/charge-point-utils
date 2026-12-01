@@ -1,0 +1,60 @@
+{
+  "stations": {
+    "900001": {
+      "name": "MOCK ROBLE / LL1-1",
+      "lat": 37.42628,
+      "lon": -122.17590,
+      "address": "Mock data, Roble Field Garage",
+      "snapshots": [["available", "available"]]
+    },
+    "900002": {
+      "name": "MOCK ROBLE / LL1-2",
+      "lat": 37.42631,
+      "lon": -122.17601,
+      "address": "Mock data, Roble Field Garage",
+      "snapshots": [["in_use", "available"]]
+    },
+    "900003": {
+      "name": "MOCK ROBLE / LL1-3",
+      "lat": 37.42637,
+      "lon": -122.17611,
+      "address": "Mock data, Roble Field Garage",
+      "snapshots": [["in_use", "in_use"], ["available", "in_use"], ["available", "available"]]
+    },
+    "900004": {
+      "name": "MOCK ROBLE / LL2-10",
+      "lat": 37.42641,
+      "lon": -122.17580,
+      "address": "Mock data, Roble Field Garage",
+      "snapshots": [["unreachable", "available"]]
+    },
+    "900005": {
+      "name": "MOCK ROBLE / LL2-11",
+      "lat": 37.42646,
+      "lon": -122.17572,
+      "address": "Mock data, Roble Field Garage",
+      "snapshots": [["in_use", "in_use"]]
+    },
+    "900006": {
+      "name": "MOCK ROBLE / LL2-12",
+      "lat": 37.42650,
+      "lon": -122.17565,
+      "address": "Mock data, Roble Field Garage",
+      "snapshots": [["available", "some_new_status"]]
+    },
+    "910001": {
+      "name": "MOCK HQ / P1-A",
+      "lat": 37.38810,
+      "lon": -122.08250,
+      "address": "Mock data, demo office",
+      "snapshots": [["in_use", "in_use"]]
+    },
+    "910002": {
+      "name": "MOCK HQ / P1-B",
+      "lat": 37.38815,
+      "lon": -122.08240,
+      "address": "Mock data, demo office",
+      "snapshots": [["in_use", "available"]]
+    }
+  }
+}
