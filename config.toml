@@ -32,13 +32,119 @@ lon = -122.17596
 discovery_radius_m = 250
 # poll_interval_minutes = 3
 
-# Stations to check. Until you list some, `status` and `watch` check every station that
-# `discover` finds within discovery_radius_m. Run `cpfree discover roble` and paste its output
-# here, then rename and remove entries as you like:
-#
+# Stations to check (from `cpfree discover roble`, 2026-12-01). Names are the labels on the
+# chargers: LL1-7 = lower level 1, station 7. Rename or remove entries as you like.
+
+# Lower level 1
+[[locations.roble.stations]]
+device_id = 162797
+name = "LL1-1"
+
+[[locations.roble.stations]]
+device_id = 126169
+name = "LL1-2"
+
+[[locations.roble.stations]]
+device_id = 126663
+name = "LL1-3"
+
+[[locations.roble.stations]]
+device_id = 125885
+name = "LL1-4"
+
+[[locations.roble.stations]]
+device_id = 126277
+name = "LL1-5"
+
+[[locations.roble.stations]]
+device_id = 125881
+name = "LL1-6"
+
+[[locations.roble.stations]]
+device_id = 125855
+name = "LL1-7"
+
+[[locations.roble.stations]]
+device_id = 126695
+name = "LL1-8"
+
+[[locations.roble.stations]]
+device_id = 126651
+name = "LL1-9"
+
+[[locations.roble.stations]]
+device_id = 126693
+name = "LL1-10"
+
+[[locations.roble.stations]]
+device_id = 148717
+name = "LL1-11"
+
+[[locations.roble.stations]]
+device_id = 162655
+name = "LL1-12"
+
+# Lower level 2
+[[locations.roble.stations]]
+device_id = 162657
+name = "LL2-1"
+
+[[locations.roble.stations]]
+device_id = 125961
+name = "LL2-2"
+
+[[locations.roble.stations]]
+device_id = 125887
+name = "LL2-3"
+
+[[locations.roble.stations]]
+device_id = 126679
+name = "LL2-4"
+
+[[locations.roble.stations]]
+device_id = 126683
+name = "LL2-5"
+
+[[locations.roble.stations]]
+device_id = 126645
+name = "LL2-6"
+
+[[locations.roble.stations]]
+device_id = 126653
+name = "LL2-7"
+
+[[locations.roble.stations]]
+device_id = 126669
+name = "LL2-8"
+
+[[locations.roble.stations]]
+device_id = 125893
+name = "LL2-9"
+
+[[locations.roble.stations]]
+device_id = 126673
+name = "LL2-10"
+
+[[locations.roble.stations]]
+device_id = 16331171
+name = "LL2-11"
+
+[[locations.roble.stations]]
+device_id = 126643
+name = "LL2-12"
+
+[[locations.roble.stations]]
+device_id = 125833
+name = "LL2-13"
+
+[[locations.roble.stations]]
+device_id = 162667
+name = "LL2-14"
+
+# LL1-DIS is the disabled-access charging space; uncomment it if you're entitled to use it.
 # [[locations.roble.stations]]
-# device_id = 1234567
-# name = "Level 2, near elevator"
+# device_id = 126187
+# name = "LL1-DIS"
 
 # Add more locations the same way:
 #
