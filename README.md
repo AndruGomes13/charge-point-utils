@@ -27,7 +27,7 @@ ChargePoint's bot protection (Datadome) usually blocks password logins from scri
 
 1. Log in at <https://driver.chargepoint.com> in a browser.
 2. In the developer tools, go to **Application → Cookies → https://driver.chargepoint.com** and copy the value of `coulomb_sess`.
-3. `export CP_COULOMB_TOKEN="<value>"`. Use **double quotes**, because the value contains `#`.
+3. Put it in `.env` as `CP_COULOMB_TOKEN='<value>'`, or `export` it in the shell the same way. Use **single quotes**: the value contains `#` and `?`, which are special without quotes. Don't log out of that browser session, which may invalidate the token. Closing the window is fine.
 
 After a successful login, the session token is cached in `~/.cache/cpfree/session.json` (mode 0600, or under `$XDG_CACHE_HOME`), so later runs don't log in again. Delete that file to force a fresh login. If the cached session expires, `cpfree` falls back to `CP_COULOMB_TOKEN`, then `CP_PASSWORD`.
 

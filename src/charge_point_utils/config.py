@@ -184,6 +184,15 @@ class Credentials(BaseSettings):
     coulomb_token: SecretStr | None = None
     """Value of the `coulomb_sess` cookie, for when password login is blocked by a captcha."""
 
+    @field_validator("username", "password", "coulomb_token", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, value: object) -> object:
+        """Trim pasted whitespace; treat `CP_PASSWORD=` (empty) as not set rather than ""."""
+        if isinstance(value, str):
+            value = value.strip()
+            return value or None
+        return value
+
 
 def load_credentials() -> Credentials:
     try:

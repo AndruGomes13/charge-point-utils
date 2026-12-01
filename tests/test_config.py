@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from charge_point_utils.config import AppConfig, load_config, parse_config
-from charge_point_utils.errors import ConfigError, UnknownLocationError
+from charge_point_utils.config import AppConfig, load_config, load_credentials, parse_config
+from charge_point_utils.errors import AuthError, ConfigError, UnknownLocationError
 
 REPO_CONFIG = Path(__file__).parent.parent / "config.toml"
 
@@ -141,3 +141,34 @@ def test_config_from_env_var(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     config, found = load_config()
     assert found == path
     assert "hq" in config.locations
+
+
+def test_credentials_from_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.chdir(tmp_path)  # No stray .env file.
+    monkeypatch.setenv("CP_USERNAME", " someone@example.com ")
+    monkeypatch.setenv("CP_COULOMB_TOKEN", "Ab3d%3Fx#D???????#RNA-US\n")  # Pasted with a newline.
+    monkeypatch.setenv("CP_PASSWORD", "")  # Empty means not set.
+    credentials = load_credentials()
+    assert credentials.username == "someone@example.com"
+    assert credentials.coulomb_token is not None
+    assert credentials.coulomb_token.get_secret_value() == "Ab3d%3Fx#D???????#RNA-US"
+    assert credentials.password is None
+
+
+def test_credentials_from_dotenv_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    for name in ("CP_USERNAME", "CP_PASSWORD", "CP_COULOMB_TOKEN"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".env").write_text(
+        "CP_USERNAME=someone@example.com\nCP_COULOMB_TOKEN='Ab3d#D???????#RNA-US'\n"
+    )
+    credentials = load_credentials()
+    assert credentials.coulomb_token is not None
+    assert credentials.coulomb_token.get_secret_value() == "Ab3d#D???????#RNA-US"
+
+
+def test_missing_username(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("CP_USERNAME", "  ")
+    with pytest.raises(AuthError, match="CP_USERNAME"):
+        load_credentials()
