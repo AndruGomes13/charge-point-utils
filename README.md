@@ -2,8 +2,8 @@
 
 `cpfree` checks which ChargePoint stations at a parking location are **fully free**, meaning every port is available. Most stations have two ports that share power, so picking a fully free station means you don't share power with another car.
 
-> [!WARNING]
-> **Since 2026-11-30, ChargePoint's firewall (Cloudflare) blocks the User-Agent that `python-chargepoint` 2.3.2 sends**, so live requests fail with HTTP 403 ([upstream issue #23](https://github.com/mbillow/python-chargepoint/issues/23), fix proposed in [PR #24](https://github.com/mbillow/python-chargepoint/pull/24)). `cpfree` detects this and says so (exit code 4). Once a fixed release is out, run `uv lock --upgrade-package python-chargepoint && uv sync`; no code changes are needed. Everything works with `--mock` in the meantime.
+> [!NOTE]
+> **`python-chargepoint` comes from a fork for now.** Since 2026-11-30, ChargePoint's firewall (Cloudflare) blocks the User-Agent that the PyPI release 2.3.2 sends ([upstream issue #23](https://github.com/mbillow/python-chargepoint/issues/23)). `pyproject.toml` pins `[tool.uv.sources]` to a commit of [AndruGomes13/python-chargepoint](https://github.com/AndruGomes13/python-chargepoint/tree/fix-user-agent) that carries the upstream fix, [PR #24](https://github.com/mbillow/python-chargepoint/pull/24). Once a fixed release is on PyPI, delete the `[tool.uv.sources]` entry, raise the requirement to that version, and run `uv lock && uv sync`. If the firewall block returns, `cpfree` detects it and says so (exit code 4).
 
 ChargePoint has no public API for drivers. `cpfree` uses the unofficial [`python-chargepoint`](https://github.com/mbillow/python-chargepoint) library, which calls the same API as the mobile app and logs in with your normal driver account. Use it at your own risk, and keep the polling gentle.
 
@@ -23,7 +23,7 @@ export CP_USERNAME="you@example.com"
 export CP_PASSWORD="..."
 ```
 
-ChargePoint's bot protection (Datadome) often blocks password logins from scripts. `cpfree` then tells you to use a session token instead:
+ChargePoint's bot protection (Datadome) usually blocks password logins from scripts, so expect to need a session token. `cpfree` says so when it happens:
 
 1. Log in at <https://driver.chargepoint.com> in a browser.
 2. In the developer tools, go to **Application → Cookies → https://driver.chargepoint.com** and copy the value of `coulomb_sess`.

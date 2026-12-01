@@ -46,9 +46,9 @@ _DATADOME_HINT = (
 )
 _FIREWALL_HINT = (
     "ChargePoint's firewall (Cloudflare) refused the request with an HTTP 403 block page. This is "
-    "not a credentials problem: since 2026-11-30 ChargePoint blocks the User-Agent that "
-    "python-chargepoint 2.3.2 sends (https://github.com/mbillow/python-chargepoint/issues/23). "
-    "Upgrade once a fix is released: uv lock --upgrade-package python-chargepoint && uv sync"
+    "not a credentials problem. In 2026-11 the cause was the User-Agent python-chargepoint sends "
+    "(https://github.com/mbillow/python-chargepoint/issues/23, worked around by the fork pinned "
+    "in pyproject.toml); check that issue for a new block or fix."
 )
 
 # Raw body of the last response read by the current asyncio task. The library parses responses

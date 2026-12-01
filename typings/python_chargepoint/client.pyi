@@ -11,6 +11,7 @@ class ChargePoint:
         username: str,
         coulomb_token: str = "",
         session: aiohttp.ClientSession | None = None,
+        user_agent: str | None = None,
     ) -> ChargePoint: ...
     @property
     def session(self) -> aiohttp.ClientSession: ...

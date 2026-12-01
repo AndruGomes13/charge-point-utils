@@ -53,3 +53,9 @@ required-environments = [
   "sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 required-version = ">=0.12.15"
+
+[tool.uv.sources]
+# Fork with upstream PR #24 applied: ChargePoint's firewall blocks the User-Agent that
+# python-chargepoint 2.3.2 sends (mbillow/python-chargepoint#23). Pinned to a commit, not a
+# branch, so it cannot change under us. Remove once a fixed release is on PyPI.
+python-chargepoint = {git = "https://github.com/AndruGomes13/python-chargepoint", rev = "21885d0970fe81b99df5355f33c3c0a627ac3258"}

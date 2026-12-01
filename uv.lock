@@ -231,7 +231,7 @@ requires-dist = [
     { name = "loguru", specifier = ">=0.7.3" },
     { name = "pydantic", specifier = ">=2.12" },
     { name = "pydantic-settings", specifier = ">=2.10" },
-    { name = "python-chargepoint", specifier = ">=2.3.2,<3" },
+    { name = "python-chargepoint", git = "https://github.com/AndruGomes13/python-chargepoint?rev=21885d0970fe81b99df5355f33c3c0a627ac3258" },
 ]
 
 [package.metadata.requires-dev]
@@ -944,15 +944,11 @@ wheels = [
 [[package]]
 name = "python-chargepoint"
 version = "2.3.2"
-source = { registry = "https://pypi.org/simple" }
+source = { git = "https://github.com/AndruGomes13/python-chargepoint?rev=21885d0970fe81b99df5355f33c3c0a627ac3258#21885d0970fe81b99df5355f33c3c0a627ac3258" }
 dependencies = [
     { name = "aiohttp" },
     { name = "click" },
     { name = "pydantic" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/0d/b3/8026161454cf6eee5a4138ee31d3eb95aa5397257ea973d4bca26f812386/python_chargepoint-2.3.2.tar.gz", hash = "sha256:ffdacb8e001c3d87dbbc195ef14cabb7a72191e2333c37b0ea1b6497d8977b4f", size = 23113, upload-time = "2026-03-28T06:17:41.335Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/b4/65/c8121d5172bf6e4a5d1d923b7a893027fb90c0c2c51c62ab000a3270f9d9/python_chargepoint-2.3.2-py3-none-any.whl", hash = "sha256:e12fd01fa01cb360cd0f608d80f47a558d79954160e3e3d1a513b2651cae0525", size = 24001, upload-time = "2026-03-28T06:17:39.758Z" },
 ]
 
 [[package]]
