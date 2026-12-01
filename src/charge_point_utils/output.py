@@ -10,7 +10,7 @@ from loguru import logger
 if TYPE_CHECKING:
     from loguru import Record  # Only defined in loguru's type stubs.
 
-from charge_point_utils.models import DiscoveredStation, LocationReport
+from charge_point_utils.models import DiscoveredStation, LocationReport, Verdict
 
 _OUTPUT_CHANNEL = "output"
 _result = logger.bind(channel=_OUTPUT_CHANNEL)
@@ -87,6 +87,27 @@ def format_location_report(report: LocationReport) -> str:
     if free:
         summary += ": " + ", ".join(s.display_name for s in free)
     lines.append(f"  {summary}")
+    return "\n".join(lines)
+
+
+def format_compact_report(report: LocationReport) -> str:
+    """Short summary for narrow screens (e.g. an iPhone Shortcut), names in config order."""
+    checked = report.checked_at.astimezone().strftime("%H:%M")
+    lines = [f"{report.name} · {checked}"]
+    if not report.stations:
+        lines.append("No stations to check.")
+        return "\n".join(lines)
+
+    def names(verdict: Verdict) -> list[str]:
+        return [s.display_name for s in report.stations if s.verdict is verdict]
+
+    free, partial = names(Verdict.FULLY_FREE), names(Verdict.PARTIAL)
+    in_use, unknown = names(Verdict.IN_USE), names(Verdict.UNKNOWN)
+    lines.append(f"✅ Free ({len(free)}): {', '.join(free) or '-'}")
+    lines.append(f"🟡 One port open ({len(partial)}): {', '.join(partial) or '-'}")
+    lines.append(f"🔴 In use: {len(in_use)}")
+    if unknown:
+        lines.append(f"⚪️ Unknown ({len(unknown)}): {', '.join(unknown)}")
     return "\n".join(lines)
 
 

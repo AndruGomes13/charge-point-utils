@@ -97,3 +97,14 @@ def test_missing_credentials_without_mock(
         monkeypatch.delenv(name, raising=False)
     monkeypatch.chdir(tmp_path)  # No stray .env file.
     assert run("status", "--config", str(config_path)) == ExitCode.AUTH_ERROR
+
+
+def test_status_compact(config_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    result = run("status", "--compact", "--mock", "--config", str(config_path))
+    assert result == ExitCode.FREE
+    lines = capsys.readouterr().out.strip().splitlines()
+    assert lines[0].startswith("Roble Field Garage · ")
+    assert lines[1] == "✅ Free (1): Level 1, near stairs"
+    assert lines[2] == "🟡 One port open (1): MOCK ROBLE / LL1-2"
+    assert lines[3] == "🔴 In use: 0"
+    assert max(len(line) for line in lines) <= 45  # Fits an iPhone screen.

@@ -24,7 +24,13 @@ from charge_point_utils.config import (
 from charge_point_utils.errors import AuthError, ConfigError, CpFreeError
 from charge_point_utils.mock_provider import MockProvider
 from charge_point_utils.notify import DefaultNotifier
-from charge_point_utils.output import emit, format_discovery, format_location_report, setup_logging
+from charge_point_utils.output import (
+    emit,
+    format_compact_report,
+    format_discovery,
+    format_location_report,
+    setup_logging,
+)
 from charge_point_utils.provider import StationProvider
 from charge_point_utils.session_cache import default_cache_path
 
@@ -126,6 +132,7 @@ async def status(
     /,
     *,
     all_locations: Annotated[bool, Parameter(name="--all", negative=())] = False,
+    compact: Annotated[bool, Parameter(negative=())] = False,
     options: CommonOptions = _DEFAULT_OPTIONS,
 ) -> int:
     """Show which stations are fully free.
@@ -135,6 +142,7 @@ async def status(
     Args:
         location: Location key from the config. Default: default_location.
         all_locations: Check every configured location.
+        compact: Short summary that fits a phone screen (e.g. for an iOS Shortcut).
     """
     try:
         config = _load_config(options)
@@ -151,7 +159,8 @@ async def status(
                 radius_m = config.settings_for(key).discovery_radius_m
                 stations, discovered = await resolve_stations(place, provider, radius_m)
                 report = await check_location(key, place, stations, provider, discovered=discovered)
-                emit(("\n" if index else "") + format_location_report(report))
+                text = format_compact_report(report) if compact else format_location_report(report)
+                emit(("\n" if index else "") + text)
                 any_free = any_free or bool(report.fully_free)
     except CpFreeError as error:
         return _exit_code_for(error)

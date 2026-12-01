@@ -64,6 +64,30 @@ Roble Field Garage (Stanford) [roble] at 15:15:34
 
 Results go to stdout and diagnostics to stderr, so `cpfree status > out.txt` captures only the table.
 
+### From an iPhone (Home Screen icon)
+
+`status --compact` prints a short summary that fits a phone screen:
+
+```
+Roble Field Garage (Stanford) · 15:45
+✅ Free (2): LL1-10, LL2-14
+🟡 One port open (6): LL1-1, LL1-11, LL2-7, LL2-8, LL2-10, LL2-12
+🔴 In use: 18
+```
+
+To run it from a Home Screen icon, have an iOS Shortcut run it over SSH on a Mac that's awake. Tailscale makes the Mac reachable from anywhere.
+
+1. On the Mac, turn on **System Settings → General → Sharing → Remote Login**. Put the Mac and the iPhone on the same Tailscale network.
+2. In the Shortcuts app on the iPhone, create a shortcut with one action, **Run Script over SSH**:
+   - **Host:** the Mac's Tailscale name, e.g. `my-mac.tailXXXX.ts.net`. **Port:** 22. **User:** your Mac username.
+   - **Authentication:** SSH Key. Tap **ed25519 Key** to generate one, then **Share Public Key** and append it to `~/.ssh/authorized_keys` on the Mac.
+   - **Script:** `cd ~/Repos/charge-point-utils && .venv/bin/cpfree status --compact 2>&1; exit 0`
+
+     `2>&1` shows errors (e.g. an expired token) in the result. `exit 0` stops Shortcuts from treating "nothing free" (exit code 1) as a failure.
+3. Add a **Show Result** action, name the shortcut (e.g. "Chargers"), then **Share → Add to Home Screen**. "Hey Siri, Chargers" works too.
+
+The shortcut fails while the Mac is asleep, for example with the lid closed. For reliable access, run it on an always-on machine (a Mac mini, a Raspberry Pi) on your home network. Avoid cloud servers: ChargePoint's bot protection is much stricter with datacenter IP addresses.
+
 ### Verdicts
 
 | Verdict | Meaning |
