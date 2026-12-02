@@ -70,9 +70,15 @@ Results go to stdout and diagnostics to stderr, so `cpfree status > out.txt` cap
 
 ```
 Roble Field Garage (Stanford) · 15:45
-✅ Free (2): LL1-10, LL2-14
-🟡 One port open (6): LL1-1, LL1-11, LL2-7, LL2-8, LL2-10, LL2-12
-🔴 In use: 18
+2 free · 6 one port open · 18 in use
+
+✅ LL1-10
+✅ LL2-14
+
+🟡 LL1-1
+🟡 LL1-11
+🟡 LL2-7
+...
 ```
 
 To run it from a Home Screen icon, have an iOS Shortcut run it over SSH on a Mac that's awake. Tailscale makes the Mac reachable from anywhere.

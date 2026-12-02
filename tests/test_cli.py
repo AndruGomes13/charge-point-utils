@@ -104,7 +104,22 @@ def test_status_compact(config_path: Path, capsys: pytest.CaptureFixture[str]) -
     assert result == ExitCode.FREE
     lines = capsys.readouterr().out.strip().splitlines()
     assert lines[0].startswith("Roble Field Garage · ")
-    assert lines[1] == "✅ Free (1): Level 1, near stairs"
-    assert lines[2] == "🟡 One port open (1): MOCK ROBLE / LL1-2"
-    assert lines[3] == "🔴 In use: 0"
+    assert lines[1:] == [
+        "1 free · 1 one port open · 0 in use",
+        "",
+        "✅ Level 1, near stairs",
+        "",
+        "🟡 MOCK ROBLE / LL1-2",
+    ]
     assert max(len(line) for line in lines) <= 45  # Fits an iPhone screen.
+
+
+def test_status_compact_when_nothing_is_free(
+    config_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    result = run("status", "hq", "--compact", "--mock", "--config", str(config_path))
+    assert result == ExitCode.NONE_FREE
+    out = capsys.readouterr().out
+    assert "✅ No station fully free" in out
+    assert "🟡 MOCK HQ / P1-B" in out
+    assert "P1-A" not in out  # In use: counted, not listed.
