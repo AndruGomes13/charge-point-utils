@@ -242,7 +242,7 @@ async def serve(
     *,
     host: str = "127.0.0.1",
     port: Annotated[int, Parameter(validator=validators.Number(gt=0, lt=65536))] = 8787,
-    cache_seconds: Annotated[int, Parameter(validator=validators.Number(gte=30))] = 60,
+    cache_seconds: Annotated[int, Parameter(validator=validators.Number(gte=10))] = 30,
     options: CommonOptions = _DEFAULT_OPTIONS,
 ) -> int:
     """Serve `status --compact` over HTTP, for an iPhone Shortcut behind Tailscale Funnel.
@@ -254,7 +254,7 @@ async def serve(
     Args:
         host: Address to listen on. Keep 127.0.0.1 and let Funnel forward to it.
         port: Port to listen on.
-        cache_seconds: How long a result is reused (at least 30).
+        cache_seconds: How long a result is reused (at least 10).
     """
     try:
         config = _load_config(options)

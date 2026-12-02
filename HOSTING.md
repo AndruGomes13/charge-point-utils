@@ -93,7 +93,7 @@ After pasting a fresh token, run `.venv/bin/cpfree login` once by hand, so the n
 
 - answers only `GET /status` and `GET /status/<location>`, with the `status --compact` text;
 - requires the header `Authorization: Bearer <CPFREE_API_SECRET>` (otherwise `401`), and refuses to start without a secret of at least 32 characters;
-- checks each location at most once per 60 seconds, however many requests arrive, so a leaked secret still can't make the account hammer ChargePoint;
+- checks each location at most once per 30 seconds (`--cache-seconds`, minimum 10), however many requests arrive, so a leaked secret still can't make the account hammer ChargePoint;
 - listens on `127.0.0.1` only; Funnel forwards public HTTPS to it.
 
 On the host:
