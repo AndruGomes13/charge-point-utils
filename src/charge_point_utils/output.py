@@ -103,15 +103,12 @@ def format_compact_report(report: LocationReport) -> str:
 
     free, partial = names(Verdict.FULLY_FREE), names(Verdict.PARTIAL)
     in_use, unknown = names(Verdict.IN_USE), names(Verdict.UNKNOWN)
-    lines.append(f"{len(free)} free · {len(partial)} one port open · {len(in_use)} in use")
-    # One station per line, grouped by verdict; stations in use are only counted.
-    groups = [("✅", free), ("🟡", partial), ("⚪️", [f"{n} (unknown)" for n in unknown])]
-    if not free:
-        groups[0] = ("✅", ["No station fully free"])
-    for marker, group in groups:
-        if group:
-            lines.append("")
-            lines.extend(f"{marker} {name}" for name in group)
+    # One station per line under each heading; stations in use are only counted.
+    for heading, group in (("✅ Free", free), ("🟡 One port open", partial)):
+        lines.extend(["", f"{heading} ({len(group)}):", *(group or ["none"])])
+    if unknown:
+        lines.extend(["", f"⚪️ Unknown ({len(unknown)}):", *unknown])
+    lines.extend(["", f"🔴 In use: {len(in_use)}"])
     return "\n".join(lines)
 
 
