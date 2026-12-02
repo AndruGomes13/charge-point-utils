@@ -77,13 +77,15 @@ The iPhone must be on the same tailnet (Tailscale app → switch account).
 
 ## 6. Keep the session alive
 
-ChargePoint ends a session left idle for about 2 hours, after which every check fails until you paste a fresh token. `cpfree login` only logs in with the saved session (2 small requests, no station checks), which keeps it alive. Run it every 30 minutes with cron (`crontab -e` on the host):
+A session from a browser login expires 2 hours after login, after which every check fails until you paste a fresh token. `cpfree login` logs in with the saved session and asks ChargePoint's mobile API to extend it, as the phone app does: the session then lasts months instead of 2 hours (3 small requests, no station checks). Run it regularly with cron (`crontab -e` on the host). Every 30 minutes is plenty:
 
 ```
 */30 * * * * cd ~/Repos/charge-point-utils && echo "$(date '+\%F \%T')" $(.venv/bin/cpfree login 2>&1) >> ~/.cache/cpfree/login.log
 ```
 
 Each run appends one timestamped line to `~/.cache/cpfree/login.log`, e.g. `2026-12-01 19:30:01 ChargePoint login OK`. If the session dies anyway, the log shows when.
+
+After pasting a fresh token, run `.venv/bin/cpfree login` once by hand, so the new session is extended before its 2 hours run out.
 
 ## Maintenance
 

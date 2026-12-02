@@ -64,6 +64,9 @@ class MockProvider:
             device_id=device_id, name=station.name, ports=ports, fetched_at=datetime.now(UTC)
         )
 
+    async def keep_alive(self) -> None:
+        pass
+
     async def find_stations_near(
         self, lat: float, lon: float, radius_m: float
     ) -> list[DiscoveredStation]:

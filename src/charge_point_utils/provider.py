@@ -19,3 +19,7 @@ class StationProvider(Protocol):
     ) -> list[DiscoveredStation]:
         """Stations within `radius_m` of the point, nearest first."""
         ...
+
+    async def keep_alive(self) -> None:
+        """Extend the login session so later runs can reuse it (no-op if not needed)."""
+        ...

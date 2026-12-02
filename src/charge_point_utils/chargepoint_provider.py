@@ -38,11 +38,12 @@ from charge_point_utils.models import DiscoveredStation, PortState, PortStatus, 
 from charge_point_utils.session_cache import clear_session, load_session, save_session
 
 _REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=30)
+_COULOMB_SESSION = "coulomb_sess"
 _MAX_LOGGED_BODY_CHARS = 20_000
 _DATADOME_HINT = (
     "ChargePoint's bot protection (Datadome) blocked the password login. Log in at "
     "https://driver.chargepoint.com in a browser, copy the `coulomb_sess` cookie and set it as "
-    'CP_COULOMB_TOKEN="..." (double quotes: the value contains #). It is cached afterwards.'
+    "CP_COULOMB_TOKEN='...' (single quotes: the value contains #). It is cached afterwards."
 )
 _FIREWALL_HINT = (
     "ChargePoint's firewall (Cloudflare) refused the request with an HTTP 403 block page. This is "
@@ -272,6 +273,29 @@ class ChargePointProvider:
         found = (map_station_to_discovered(s, lat, lon) for s in stations)
         nearby = [s for s in found if s is not None and s.distance_m <= radius_m]
         return sorted(nearby, key=lambda s: s.distance_m)
+
+    async def keep_alive(self) -> None:
+        """Turn the session into a long-lived one, as the phone app does.
+
+        A browser session expires 2 hours after login. ChargePoint's mobile API answers any
+        authenticated call with the same session cookie valid for 6 months, extending it.
+        """
+
+        async def refresh(client: ChargePoint) -> None:
+            url = client.global_config.endpoints.webservices_endpoint / "mobileapi/v5"
+            async with client.session.post(url, json={"user_id": client.user_id}) as response:
+                await response.read()
+                if response.status == 401:
+                    raise InvalidSession(response, "Session expired")
+                if response.status != 200:
+                    raise CommunicationError(response, "Failed to extend the session")
+                cookie = response.cookies.get(_COULOMB_SESSION)
+                if cookie is None:  # Only sent once, when the session is first extended.
+                    logger.debug("Session refresh OK (already long-lived)")
+                else:
+                    logger.debug("Session extended (cookie max-age {} s)", cookie["max-age"])
+
+        await self._call("Session refresh", refresh)
 
     async def aclose(self) -> None:
         self._auth.save(self._client)  # The server refreshes the token on every response.

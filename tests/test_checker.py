@@ -113,6 +113,9 @@ class RejectingProvider:
     ) -> list[DiscoveredStation]:
         return []
 
+    async def keep_alive(self) -> None:
+        pass
+
 
 def test_auth_errors_are_fatal() -> None:
     with pytest.raises(AuthError, match="rejected"):

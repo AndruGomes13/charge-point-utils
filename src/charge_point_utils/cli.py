@@ -219,15 +219,16 @@ async def watch(
 
 @app.command
 async def login(*, options: CommonOptions = _DEFAULT_OPTIONS) -> int:
-    """Check that the ChargePoint login works, refreshing the saved session.
+    """Check that the ChargePoint login works and extend the saved session.
 
-    ChargePoint ends sessions left idle for about 2 hours. Running this every 30 minutes (e.g.
-    from cron) keeps the session alive with 2 small requests and no station checks.
+    A session from a browser login expires after 2 hours. This asks ChargePoint's mobile API to
+    extend it, as the phone app does (3 small requests, no station checks). Run it regularly,
+    e.g. daily from cron.
     """
     setup_logging(verbose=options.verbose)
     try:
-        async with open_provider(mock=options.mock):
-            pass
+        async with open_provider(mock=options.mock) as provider:
+            await provider.keep_alive()
     except CpFreeError as error:
         return _exit_code_for(error)
     logger.info("ChargePoint login OK")
