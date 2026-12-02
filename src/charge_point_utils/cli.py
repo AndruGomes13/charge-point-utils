@@ -20,8 +20,9 @@ from charge_point_utils.config import (
     AppConfig,
     load_config,
     load_credentials,
+    load_server_settings,
 )
-from charge_point_utils.errors import AuthError, ConfigError, CpFreeError
+from charge_point_utils.errors import AuthError, ConfigError, CpFreeError, redact_secrets
 from charge_point_utils.mock_provider import MockProvider
 from charge_point_utils.notify import DefaultNotifier
 from charge_point_utils.output import (
@@ -32,6 +33,7 @@ from charge_point_utils.output import (
     setup_logging,
 )
 from charge_point_utils.provider import StationProvider
+from charge_point_utils.server import StatusService, create_app, run_server
 from charge_point_utils.session_cache import default_cache_path
 
 
@@ -86,7 +88,7 @@ def _load_config(options: CommonOptions) -> AppConfig:
 
 
 def _exit_code_for(error: CpFreeError) -> ExitCode:
-    logger.error("{}", error)
+    logger.error("{}", redact_secrets(str(error)))
     match error:
         case ConfigError():
             return ExitCode.CONFIG_ERROR
@@ -232,6 +234,37 @@ async def login(*, options: CommonOptions = _DEFAULT_OPTIONS) -> int:
     except CpFreeError as error:
         return _exit_code_for(error)
     logger.info("ChargePoint login OK")
+    return ExitCode.FREE
+
+
+@app.command
+async def serve(
+    *,
+    host: str = "127.0.0.1",
+    port: Annotated[int, Parameter(validator=validators.Number(gt=0, lt=65536))] = 8787,
+    cache_seconds: Annotated[int, Parameter(validator=validators.Number(gte=30))] = 60,
+    options: CommonOptions = _DEFAULT_OPTIONS,
+) -> int:
+    """Serve `status --compact` over HTTP, for an iPhone Shortcut behind Tailscale Funnel.
+
+    Requests need `Authorization: Bearer <CPFREE_API_SECRET>`. Routes: GET /status (default
+    location) and GET /status/<location>. Each location is checked at most once per
+    cache_seconds, however many requests arrive.
+
+    Args:
+        host: Address to listen on. Keep 127.0.0.1 and let Funnel forward to it.
+        port: Port to listen on.
+        cache_seconds: How long a result is reused (at least 30).
+    """
+    try:
+        config = _load_config(options)
+        secret = load_server_settings().api_secret.get_secret_value()
+    except CpFreeError as error:
+        return _exit_code_for(error)
+    service = StatusService(
+        config, lambda: open_provider(mock=options.mock), cache_seconds=cache_seconds
+    )
+    await run_server(create_app(service, secret), host, port)
     return ExitCode.FREE
 
 

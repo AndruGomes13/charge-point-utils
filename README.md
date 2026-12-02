@@ -44,6 +44,9 @@ uv run cpfree status --all           # Check every configured location.
 uv run cpfree watch                  # Poll every poll_interval_minutes; notify when a station frees up.
 uv run cpfree watch roble --interval 3
 
+uv run cpfree login                  # Check the login and extend the session (for cron).
+uv run cpfree serve                  # HTTP endpoint for the iPhone Shortcut (see HOSTING.md).
+
 uv run cpfree status -v              # Debug logs.
 uv run cpfree status --config ~/my-cpfree.toml
 ```

@@ -1,0 +1,16 @@
+# systemd user service for `cpfree serve` (see HOSTING.md, section 7).
+# Install: cp deploy/cpfree-serve.service ~/.config/systemd/user/
+#          systemctl --user daemon-reload && systemctl --user enable --now cpfree-serve
+[Unit]
+Description=cpfree HTTP endpoint for the iPhone Shortcut
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=%h/Repos/charge-point-utils
+ExecStart=%h/Repos/charge-point-utils/.venv/bin/cpfree serve
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

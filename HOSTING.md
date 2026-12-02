@@ -87,8 +87,39 @@ Each run appends one timestamped line to `~/.cache/cpfree/login.log`, e.g. `2026
 
 After pasting a fresh token, run `.venv/bin/cpfree login` once by hand, so the new session is extended before its 2 hours run out.
 
+## 7. Optional: no Tailscale on the phone (Funnel)
+
+[Tailscale Funnel](https://tailscale.com/kb/1223/funnel) publishes the host at `https://<host>.<tailnet>.ts.net` on the public internet, so the phone can check from any network with Tailscale off. Instead of SSH, the Shortcut then calls `cpfree serve`, a small HTTP endpoint that:
+
+- answers only `GET /status` and `GET /status/<location>`, with the `status --compact` text;
+- requires the header `Authorization: Bearer <CPFREE_API_SECRET>` (otherwise `401`), and refuses to start without a secret of at least 32 characters;
+- checks each location at most once per 60 seconds, however many requests arrive, so a leaked secret still can't make the account hammer ChargePoint;
+- listens on `127.0.0.1` only; Funnel forwards public HTTPS to it.
+
+On the host:
+
+```bash
+cd ~/Repos/charge-point-utils
+echo "CPFREE_API_SECRET=$(openssl rand -hex 32)" >> .env     # The shared secret.
+mkdir -p ~/.config/systemd/user && cp deploy/cpfree-serve.service ~/.config/systemd/user/
+systemctl --user daemon-reload && systemctl --user enable --now cpfree-serve
+loginctl enable-linger "$USER"                              # Keep it running when logged out.
+sudo tailscale funnel --bg 8787                             # Publish it (approve Funnel if asked).
+```
+
+Check it: `systemctl --user status cpfree-serve`, `journalctl --user -u cpfree-serve`, `tailscale funnel status`.
+
+On the iPhone, create a Shortcut with **Get Contents of URL**:
+
+- **URL:** `https://<host>.<tailnet>.ts.net/status`
+- **Method:** GET. **Headers:** `Authorization` = `Bearer <secret>` (see it with `ssh <host> 'grep CPFREE_API_SECRET ~/Repos/charge-point-utils/.env'`).
+
+Then **Show Result**, and add it to the Home Screen.
+
+To turn it off: `sudo tailscale funnel reset` (stops publishing) and `systemctl --user disable --now cpfree-serve`. To change the secret, edit `.env`, restart the service (`systemctl --user restart cpfree-serve`) and update the Shortcut.
+
 ## Maintenance
 
-- **Update the code:** on the host, `cd ~/Repos/charge-point-utils && git pull && ~/.local/bin/uv sync --no-dev`.
+- **Update the code:** on the host, `cd ~/Repos/charge-point-utils && git pull && ~/.local/bin/uv sync --no-dev`, then `systemctl --user restart cpfree-serve` if you use section 7.
 - **Token expired:** the Shortcut shows "CP_COULOMB_TOKEN was rejected". Copy a fresh `coulomb_sess` cookie (see the README) into `CP_COULOMB_TOKEN` in the host's `~/Repos/charge-point-utils/.env`. The rejected session cache is discarded automatically.
 - **Security updates (Pi):** `sudo apt install unattended-upgrades` installs them automatically.

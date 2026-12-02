@@ -7,6 +7,7 @@ import aiohttp
 from loguru import logger
 
 from charge_point_utils.config import NotificationSettings
+from charge_point_utils.errors import describe_network_error
 
 _NTFY_PRIORITIES = {"min": 1, "low": 2, "default": 3, "high": 4, "urgent": 5}
 _NTFY_TIMEOUT = aiohttp.ClientTimeout(total=15)
@@ -57,7 +58,7 @@ class DefaultNotifier:
                     logger.warning("ntfy push failed (HTTP {}): {}", response.status, body)
                     return False
         except (aiohttp.ClientError, TimeoutError) as exc:
-            logger.warning("ntfy push failed: {!r}", exc)
+            logger.warning("ntfy push failed: {}", describe_network_error(exc))
             return False
         logger.debug("Pushed notification to ntfy topic {}", topic)
         return True

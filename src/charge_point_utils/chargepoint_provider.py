@@ -32,6 +32,7 @@ from charge_point_utils.errors import (
     CpFreeError,
     ResponseParseError,
     StationUnreachableError,
+    describe_network_error,
 )
 from charge_point_utils.geo import bounding_box, distance_m
 from charge_point_utils.models import DiscoveredStation, PortState, PortStatus, StationStatus
@@ -243,7 +244,7 @@ def _translate_login_error(exc: BaseException) -> CpFreeError | None:
                 f"ChargePoint login failed: {exc.message} (HTTP {exc.response.status})"
             )
         case aiohttp.ClientError() | TimeoutError():
-            return AuthError(f"Cannot reach ChargePoint to log in: {exc!r}")
+            return AuthError(f"Cannot reach ChargePoint to log in: {describe_network_error(exc)}")
         case _:
             return None
 
@@ -331,7 +332,7 @@ class ChargePointProvider:
             msg = f"{context}: ChargePoint returned HTTP {exc.response.status} ({exc.message})"
             raise StationUnreachableError(msg) from exc
         except (aiohttp.ClientError, TimeoutError) as exc:
-            msg = f"{context}: network error talking to ChargePoint: {exc!r}"
+            msg = f"{context}: network error talking to ChargePoint: {describe_network_error(exc)}"
             raise StationUnreachableError(msg) from exc
         except (ValidationError, KeyError, TypeError) as exc:
             raise _parse_failure(

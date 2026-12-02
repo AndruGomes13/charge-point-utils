@@ -192,6 +192,28 @@ class Credentials(BaseSettings):
         return value
 
 
+class ServerSettings(BaseSettings):
+    """`cpfree serve` settings, read from `CPFREE_*` environment variables (or `.env`)."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="CPFREE_", env_file=".env", extra="ignore", frozen=True
+    )
+
+    api_secret: SecretStr = Field(min_length=32)
+    """Shared secret the iPhone Shortcut sends as `Authorization: Bearer <secret>`."""
+
+
+def load_server_settings() -> ServerSettings:
+    try:
+        return ServerSettings()  # Fields are read from the environment.
+    except ValidationError as exc:
+        msg = (
+            "Set CPFREE_API_SECRET (at least 32 characters, e.g. from `openssl rand -hex 32`) "
+            "in the environment or .env:\n" + format_validation_error(exc)
+        )
+        raise ConfigError(msg) from exc
+
+
 def load_credentials() -> Credentials:
     try:
         return Credentials()  # Fields are read from the environment.
