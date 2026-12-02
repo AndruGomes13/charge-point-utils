@@ -70,6 +70,16 @@ In the **Run Script over SSH** action:
 
 The iPhone must be on the same tailnet (Tailscale app → switch account).
 
+## 6. Keep the session alive
+
+ChargePoint ends a session left idle for about 2 hours, after which every check fails until you paste a fresh token. `cpfree login` only logs in with the saved session (2 small requests, no station checks), which keeps it alive. Run it every 30 minutes with cron (`crontab -e` on the host):
+
+```
+*/30 * * * * cd ~/Repos/charge-point-utils && echo "$(date '+\%F \%T')" $(.venv/bin/cpfree login 2>&1) >> ~/.cache/cpfree/login.log
+```
+
+Each run appends one timestamped line to `~/.cache/cpfree/login.log`, e.g. `2026-12-01 19:30:01 ChargePoint login OK`. If the session dies anyway, the log shows when.
+
 ## Maintenance
 
 - **Update the code:** re-run the `rsync` from step 3, then `uv sync --no-dev` on the host.

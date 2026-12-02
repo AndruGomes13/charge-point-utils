@@ -127,3 +127,14 @@ def test_status_compact_when_nothing_is_free(
     assert "🟡 One port open (1):\nMOCK HQ / P1-B\n" in out
     assert "🔴 In use: 1" in out
     assert "P1-A" not in out  # In use: counted, not listed.
+
+
+def test_login_mock() -> None:
+    assert run("login", "--mock") == ExitCode.FREE
+
+
+def test_login_without_credentials(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    for name in ("CP_USERNAME", "CP_PASSWORD", "CP_COULOMB_TOKEN"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.chdir(tmp_path)
+    assert run("login") == ExitCode.AUTH_ERROR
