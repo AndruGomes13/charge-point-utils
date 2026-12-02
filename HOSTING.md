@@ -1,6 +1,6 @@
 # Hosting cpfree for the iPhone Shortcut
 
-The host runs `cpfree` only when the iPhone Shortcut connects over SSH. Nothing polls in the background.
+The host checks stations only when the iPhone Shortcut connects over SSH. The only background activity is a small keep-alive for the login session (step 6).
 
 **Host requirements:** always on, at home (ChargePoint's bot protection is much stricter with cloud/datacenter IP addresses), 64-bit Linux or macOS. A Raspberry Pi 3, 4, 5 or Zero 2 W works.
 
@@ -24,19 +24,24 @@ curl -LsSf https://astral.sh/uv/install.sh | sh     # Installs to ~/.local/bin/u
 
 Note the host's Tailscale name: `tailscale status`, or the Tailscale admin console.
 
-## 3. Copy the project and install it
-
-From the Mac. This also copies `.env`, which holds the ChargePoint token:
-
-```bash
-rsync -a --exclude .venv --exclude .git --exclude '*_cache' --exclude __pycache__ \
-  ~/Repos/charge-point-utils/ <user>@<host>:charge-point-utils/
-```
+## 3. Get the project and install it
 
 On the host:
 
 ```bash
-cd ~/charge-point-utils
+git clone https://github.com/AndruGomes13/charge-point-utils.git ~/Repos/charge-point-utils
+```
+
+`.env` (the ChargePoint token) is not in git. Copy it from the Mac:
+
+```bash
+scp ~/Repos/charge-point-utils/.env <user>@<host>:Repos/charge-point-utils/.env
+```
+
+Then, on the host:
+
+```bash
+cd ~/Repos/charge-point-utils
 chmod 600 .env
 ~/.local/bin/uv sync --no-dev                       # Installs Python 3.12 and the dependencies.
 .venv/bin/cpfree status --compact                   # Live check.
@@ -54,7 +59,7 @@ Then, on the host:
 
 ```bash
 umask 077; mkdir -p ~/.ssh
-printf 'command="cd ~/charge-point-utils && .venv/bin/cpfree status --compact 2>&1; exit 0",restrict %s\n' \
+printf 'command="cd ~/Repos/charge-point-utils && .venv/bin/cpfree status --compact 2>&1; exit 0",restrict %s\n' \
   "$(cat ~/iphone.pub)" >> ~/.ssh/authorized_keys
 ```
 
@@ -82,6 +87,6 @@ Each run appends one timestamped line to `~/.cache/cpfree/login.log`, e.g. `2026
 
 ## Maintenance
 
-- **Update the code:** re-run the `rsync` from step 3, then `uv sync --no-dev` on the host.
-- **Token expired:** the Shortcut shows "CP_COULOMB_TOKEN was rejected". Copy a fresh `coulomb_sess` cookie (see the README) into `CP_COULOMB_TOKEN` in the host's `~/charge-point-utils/.env`. The rejected session cache is discarded automatically.
+- **Update the code:** on the host, `cd ~/Repos/charge-point-utils && git pull && ~/.local/bin/uv sync --no-dev`.
+- **Token expired:** the Shortcut shows "CP_COULOMB_TOKEN was rejected". Copy a fresh `coulomb_sess` cookie (see the README) into `CP_COULOMB_TOKEN` in the host's `~/Repos/charge-point-utils/.env`. The rejected session cache is discarded automatically.
 - **Security updates (Pi):** `sudo apt install unattended-upgrades` installs them automatically.
