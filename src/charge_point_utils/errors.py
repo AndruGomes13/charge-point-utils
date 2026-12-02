@@ -3,15 +3,15 @@ class CpFreeError(Exception):
 
 
 class ConfigError(CpFreeError):
-    """The config file is missing, unreadable or invalid."""
+    pass
 
 
 class UnknownLocationError(ConfigError):
-    """A location key that is not in the config."""
+    pass
 
 
 class AuthError(CpFreeError):
-    """Missing credentials, or the network rejected them."""
+    pass
 
 
 class AccessBlockedError(CpFreeError):
@@ -19,7 +19,7 @@ class AccessBlockedError(CpFreeError):
 
 
 class ProviderError(CpFreeError):
-    """The charging network could not answer a request."""
+    pass
 
 
 class StationUnreachableError(ProviderError):

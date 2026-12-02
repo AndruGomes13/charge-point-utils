@@ -1,5 +1,3 @@
-"""Config file (locations, settings) and environment credentials."""
-
 import os
 import tomllib
 from pathlib import Path

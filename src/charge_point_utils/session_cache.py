@@ -1,4 +1,4 @@
-"""Caches the ChargePoint session token between runs, so we don't log in with a password each time."""
+"""Caches the ChargePoint session token between runs."""
 
 import os
 from datetime import UTC, datetime

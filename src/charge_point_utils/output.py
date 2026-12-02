@@ -103,7 +103,6 @@ def format_compact_report(report: LocationReport) -> str:
 
     free, partial = names(Verdict.FULLY_FREE), names(Verdict.PARTIAL)
     in_use, unknown = names(Verdict.IN_USE), names(Verdict.UNKNOWN)
-    # One station per line under each heading; stations in use are only counted.
     for heading, group in (("✅ Free", free), ("🟡 One port open", partial)):
         lines.extend(["", f"{heading} ({len(group)}):", *(group or ["none"])])
     if unknown:

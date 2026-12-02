@@ -4,9 +4,8 @@ from collections.abc import Iterable
 
 from charge_point_utils.models import PortState, Verdict
 
-# Raw status strings seen from charging networks, normalized to lower snake case.
-# ChargePoint reports "available", "in_use", "unreachable" and "unknown"; the rest are
-# defensive aliases so a minor wording change does not turn every port UNKNOWN.
+# ChargePoint reports "available", "in_use", "unreachable" and "unknown". The rest are
+# defensive aliases, so a minor wording change does not turn every port UNKNOWN.
 _RAW_STATES: dict[str, PortState] = {
     "available": PortState.AVAILABLE,
     "in_use": PortState.IN_USE,

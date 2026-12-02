@@ -72,7 +72,6 @@ def _new_http_session() -> aiohttp.ClientSession:
 
 
 def _join(separator: str, *parts: str | None) -> str:
-    """Join the non-blank parts."""
     return separator.join(p.strip() for p in parts if p is not None and p.strip() != "")
 
 
@@ -122,7 +121,7 @@ def station_info_to_status(info: StationInfo, raw: bytes | None = None) -> Stati
             state = PortState.UNKNOWN
         ports.append(PortStatus(port_number=port.outlet_number, state=state, raw_state=raw_state))
     if unrecognized:
-        # Not fatal: the port shows as UNKNOWN, but log the raw response so the mapping can be fixed.
+        # Not fatal (the port shows as UNKNOWN), but log the raw response to fix the mapping.
         _parse_failure(context, f"unrecognized port status {unrecognized!r}", raw)
 
     name = _join(" / ", *info.name) or None

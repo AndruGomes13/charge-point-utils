@@ -1,5 +1,3 @@
-"""Checks the stations of a location through any `StationProvider`."""
-
 import asyncio
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -74,8 +72,7 @@ async def check_location(
         async with asyncio.TaskGroup() as group:
             tasks = [group.create_task(check_station(s, provider, limit)) for s in stations]
     except ExceptionGroup as group:
-        # Station errors are already reports, so this is fatal (e.g. AuthError): raise it bare
-        # so callers can handle it like any other error.
+        # Station errors are already in the reports, so this one is fatal: re-raise it unwrapped.
         first = group.exceptions[0]
         if isinstance(first, CpFreeError):
             raise first from None
@@ -90,7 +87,6 @@ async def check_location(
 
 
 def free_notification(report: LocationReport, newly_free: list[StationReport]) -> tuple[str, str]:
-    """Title and message announcing stations that just became fully free."""
     count = len(newly_free)
     title = f"{report.name}: {count} charger{'s' if count > 1 else ''} fully free"
     message = "\n".join(f"{s.display_name} (device {s.device_id})" for s in newly_free)

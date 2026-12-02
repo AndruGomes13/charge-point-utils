@@ -94,7 +94,7 @@ To run it from a Home Screen icon, have an iOS Shortcut run it over SSH on a Mac
      `2>&1` shows errors (e.g. an expired token) in the result. `exit 0` stops Shortcuts from treating "nothing free" (exit code 1) as a failure.
 3. Add a **Show Result** action, name the shortcut (e.g. "Chargers"), then **Share → Add to Home Screen**. "Hey Siri, Chargers" works too.
 
-The shortcut fails while the Mac is asleep, for example with the lid closed. For reliable access, run it on an always-on machine (a Mac mini, a Raspberry Pi) on your home network. Avoid cloud servers: ChargePoint's bot protection is much stricter with datacenter IP addresses.
+The shortcut fails while the Mac is asleep, for example with the lid closed. For reliable access, run it on an always-on machine at home (a Raspberry Pi, a Mac mini): see [HOSTING.md](HOSTING.md). Avoid cloud servers: ChargePoint's bot protection is much stricter with datacenter IP addresses.
 
 ### Verdicts
 

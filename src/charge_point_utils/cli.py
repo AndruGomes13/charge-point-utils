@@ -36,16 +36,13 @@ from charge_point_utils.session_cache import default_cache_path
 
 
 class ExitCode(IntEnum):
-    FREE = 0
-    """`status`: at least one station is fully free. Other commands: success."""
+    """Documented under "Exit codes" in the README."""
+
+    FREE = 0  # Also plain success for commands other than `status`.
     NONE_FREE = 1
-    """`status`: no station is fully free."""
     CONFIG_ERROR = 2
-    """Bad config file, unknown location or invalid arguments."""
     AUTH_ERROR = 3
-    """Missing or rejected ChargePoint credentials."""
     API_ERROR = 4
-    """ChargePoint could not be reached or answered unexpectedly."""
     INTERRUPTED = 130
 
 
